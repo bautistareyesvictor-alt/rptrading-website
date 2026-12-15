@@ -3,7 +3,7 @@ import os, json, html
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'site')
 DOMAIN = 'https://tradingrp.com'
-WA = '523344192835'
+WA = '526121522434'
 EMAIL = 'contacto@tradingrp.com'
 FORMSPREE = 'https://formspree.io/f/mlgqbnzq'
 
