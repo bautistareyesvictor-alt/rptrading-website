@@ -8,9 +8,17 @@ EMAIL = 'contacto@tradingrp.com'
 FORMSPREE = 'https://formspree.io/f/mlgqbnzq'
 
 
+AR = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ar.json'), encoding='utf-8')) if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ar.json')) else {}
+MISSING = []
+
+
 def t(es, en):
-    """Texto en ambos idiomas; el CSS muestra solo el activo."""
-    return f'<span lang="es">{es}</span><span lang="en">{en}</span>'
+    """Texto en español, inglés y árabe; el CSS muestra solo el activo. El árabe se toma de ar.json (llave = texto en inglés)."""
+    ar = AR.get(en)
+    if ar is None:
+        MISSING.append(en)
+        ar = en
+    return f'<span lang="es">{es}</span><span lang="en">{en}</span><span lang="ar">{ar}</span>'
 
 
 NAV = [
@@ -52,6 +60,8 @@ def page(path, title_es, title_en, desc, body, og_img='/assets/img/og-rp-trading
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="RP Trading">
 <meta property="og:locale" content="es_MX">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="ar_AE">
 <meta property="og:title" content="{html.escape(title_es)}">
 <meta property="og:description" content="{html.escape(desc)}">
 <meta property="og:url" content="{DOMAIN}{path}">
@@ -59,7 +69,7 @@ def page(path, title_es, title_en, desc, body, og_img='/assets/img/og-rp-trading
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Noto+Kufi+Arabic:wght@500;600;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/site.css">
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
 </head>
@@ -69,7 +79,7 @@ def page(path, title_es, title_en, desc, body, og_img='/assets/img/og-rp-trading
     <a class="brand" href="/" aria-label="RP Trading"><img src="/assets/img/isotipo-rp.png" alt="" width="55" height="46"><span class="wm"><b>RP TRADING</b><small>Trade Intelligence & Global Markets</small></span></a>
     <nav class="nav" aria-label="Principal">{nav}</nav>
     <div class="tools">
-      <div class="lang"><button data-set-lang="es">ES</button><button data-set-lang="en">EN</button></div>
+      <div class="lang"><button data-set-lang="es">ES</button><button data-set-lang="en">EN</button><button data-set-lang="ar" title="العربية">عربي</button></div>
       <a class="btn btn-gold header-cta" href="/contacto/">{t("Agendar sesión", "Book a session")}</a>
       <button class="burger" data-open-menu aria-label="Menú">☰</button>
     </div>
@@ -78,7 +88,7 @@ def page(path, title_es, title_en, desc, body, og_img='/assets/img/og-rp-trading
 <div class="mobile-menu" role="dialog" aria-label="Menú">
   <button class="close" data-close-menu aria-label="Cerrar">×</button>
   <nav>{mnav}</nav>
-  <div class="lang" style="margin-top:34px"><button data-set-lang="es">ES</button><button data-set-lang="en">EN</button></div>
+  <div class="lang" style="margin-top:34px"><button data-set-lang="es">ES</button><button data-set-lang="en">EN</button><button data-set-lang="ar" title="العربية">عربي</button></div>
 </div>
 <main>
 {body}
@@ -99,7 +109,7 @@ def page(path, title_es, title_en, desc, body, og_img='/assets/img/og-rp-trading
         <h4>{t("Contacto", "Contact")}</h4>
         <a href="mailto:{EMAIL}">{EMAIL}</a>
         <a href="https://wa.me/{WA}" target="_blank" rel="noopener">WhatsApp</a>
-        <p style="margin-top:14px">La Paz, Baja California Sur, México</p>
+        <p style="margin-top:14px">{t("La Paz, Baja California Sur, México", "La Paz, Baja California Sur, Mexico")}</p>
         <p>{t("Cobertura: Europa · Medio Oriente · Asia", "Coverage: Europe · Middle East · Asia")}</p>
       </div>
     </div>
@@ -386,7 +396,7 @@ page('/', 'RP Trading | Trade Intelligence & Global Markets · Exportación de p
 # NOSOTROS
 # ------------------------------------------------------------------
 TIMELINE = [
-    ("2007", "VI Aquamar Internacional", "Veracruz, México"),
+    ("2007", "VI Aquamar Internacional", t("Veracruz, México", "Veracruz, Mexico")),
     ("2009", "European Seafood Exposition", t("Bruselas, Bélgica", "Brussels, Belgium")),
     ("2009", "Expo China–México", t("Ciudad de México", "Mexico City")),
     ("2009", t("Encuentro de Negocios México–Francia", "Mexico–France Business Meeting"), ""),
@@ -735,11 +745,11 @@ contacto += f'''
         <div><label for="f-tel">{t("Teléfono / WhatsApp", "Phone / WhatsApp")}</label><input id="f-tel" name="telefono" autocomplete="tel"></div>
       </div>
       <div class="two">
-        <div><label for="f-producto">{t("Producto", "Product")}</label><input id="f-producto" name="producto" data-ph-es="Ej. langosta, ostión, nuez…" data-ph-en="E.g. lobster, oysters, pecans…"></div>
+        <div><label for="f-producto">{t("Producto", "Product")}</label><input id="f-producto" name="producto" data-ph-es="Ej. langosta, ostión, nuez…" data-ph-en="E.g. lobster, oysters, pecans…" data-ph-ar="مثل: جراد البحر، المحار، جوز البقان…"></div>
         <div><label for="f-mercado">{t("Mercado de interés", "Target market")}</label>
           <select id="f-mercado" name="mercado">
             <option value="">—</option>
-            <option>Europa / Europe</option><option>Medio Oriente / Middle East</option><option>Asia</option><option>Norteamérica / North America</option><option>Por definir / Not sure yet</option>
+            <option>Europa / Europe / أوروبا</option><option>Medio Oriente / Middle East / الشرق الأوسط</option><option>Asia / آسيا</option><option>Norteamérica / North America / أمريكا الشمالية</option><option>Por definir / Not sure yet / لم يُحدَّد بعد</option>
           </select></div>
       </div>
       <div><label for="f-msg">{t("Mensaje", "Message")}</label><textarea id="f-msg" name="mensaje" required></textarea></div>
@@ -753,7 +763,7 @@ contacto += f'''
       <li><small>{t("Directora", "Director")}</small><span>Roxana Pelayo Bermúdez</span></li>
       <li><small>{t("Correo", "Email")}</small><a href="mailto:{EMAIL}">{EMAIL}</a></li>
       <li><small>WhatsApp</small><a href="https://wa.me/{WA}" target="_blank" rel="noopener">{t("Enviar mensaje", "Send a message")}</a></li>
-      <li><small>{t("Sede", "Based in")}</small><span>La Paz, Baja California Sur, México</span></li>
+      <li><small>{t("Sede", "Based in")}</small><span>{t("La Paz, Baja California Sur, México", "La Paz, Baja California Sur, Mexico")}</span></li>
       <li><small>{t("Cobertura", "Coverage")}</small><span>{t("Europa · Medio Oriente · Asia", "Europe · Middle East · Asia")}</span></li>
     </ul>
     <p class="quote" style="font-size:1.3rem;margin-top:34px">“Turning Market Intelligence into Global Opportunities”</p>
@@ -780,4 +790,5 @@ open(os.path.join(ROOT, 'vercel.json'), 'w').write(json.dumps({
     "redirects": [{"source": "/:path*", "has": [{"type": "host", "value": "www.tradingrp.com"}], "destination": "https://tradingrp.com/:path*", "permanent": True}],
     "headers": [{"source": "/assets/(.*)", "headers": [{"key": "Cache-Control", "value": "public, max-age=604800"}]}],
 }, indent=2))
-print('ok')
+json.dump(sorted(set(MISSING)), open('/tmp/missing_ar.json','w'), ensure_ascii=False, indent=0)
+print('ok', 'faltan', len(set(MISSING)))

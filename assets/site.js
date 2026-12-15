@@ -5,6 +5,7 @@
   function setLang(l) {
     root.setAttribute('data-lang', l);
     root.setAttribute('lang', l);
+    root.setAttribute('dir', l === 'ar' ? 'rtl' : 'ltr');
     try { localStorage.setItem('rp_lang', l); } catch (e) {}
     document.querySelectorAll('.lang button').forEach(function (b) {
       b.classList.toggle('active', b.getAttribute('data-set-lang') === l);
@@ -15,7 +16,7 @@
   }
   var saved = 'es';
   try { saved = localStorage.getItem('rp_lang') || 'es'; } catch (e) {}
-  setLang(saved === 'en' ? 'en' : 'es');
+  setLang(['es', 'en', 'ar'].indexOf(saved) >= 0 ? saved : 'es');
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-set-lang]');
     if (b) setLang(b.getAttribute('data-set-lang'));
@@ -71,11 +72,11 @@
           if (!r.ok) throw new Error();
           form.reset();
           msg.className = 'form-msg ok';
-          msg.textContent = lang === 'en' ? 'Thank you. We will contact you shortly.' : 'Gracias. Nos pondremos en contacto con usted a la brevedad.';
+          msg.textContent = lang === 'en' ? 'Thank you. We will contact you shortly.' : lang === 'ar' ? 'شكراً لكم. سنتواصل معكم في أقرب وقت.' : 'Gracias. Nos pondremos en contacto con usted a la brevedad.';
         })
         .catch(function () {
           msg.className = 'form-msg err';
-          msg.textContent = lang === 'en' ? 'The message could not be sent. Please write to contacto@tradingrp.com.' : 'No se pudo enviar el mensaje. Escríbanos a contacto@tradingrp.com.';
+          msg.textContent = lang === 'en' ? 'The message could not be sent. Please write to contacto@tradingrp.com.' : lang === 'ar' ? 'تعذّر إرسال الرسالة. يرجى مراسلتنا على contacto@tradingrp.com' : 'No se pudo enviar el mensaje. Escríbanos a contacto@tradingrp.com.';
         })
         .finally(function () { btn.disabled = false; });
     });
