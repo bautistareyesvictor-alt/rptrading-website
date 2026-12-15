@@ -1,0 +1,783 @@
+"""Genera el sitio estático de RP Trading (ES/EN) en ./site"""
+import os, json, html
+
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'site')
+DOMAIN = 'https://tradingrp.com'
+WA = '523344192835'
+EMAIL = 'contacto@tradingrp.com'
+FORMSPREE = 'https://formspree.io/f/mlgqbnzq'
+
+
+def t(es, en):
+    """Texto en ambos idiomas; el CSS muestra solo el activo."""
+    return f'<span lang="es">{es}</span><span lang="en">{en}</span>'
+
+
+NAV = [
+    ('/', 'Inicio', 'Home'),
+    ('/nosotros/', 'Nosotros', 'About'),
+    ('/servicios/', 'Servicios', 'Services'),
+    ('/ferias/', 'Ferias', 'Trade Fairs'),
+    ('/logros/', 'Logros', 'Track Record'),
+    ('/galeria/', 'Galería', 'Gallery'),
+    ('/contacto/', 'Contacto', 'Contact'),
+]
+
+WA_SVG = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3C9 3 3.3 8.6 3.3 15.6c0 2.2.6 4.4 1.7 6.3L3 29l7.3-1.9c1.8 1 3.8 1.5 5.8 1.5 7 0 12.7-5.7 12.7-12.6S23 3 16 3zm0 23.2c-1.9 0-3.7-.5-5.3-1.5l-.4-.2-4.3 1.1 1.2-4.2-.3-.4c-1.1-1.7-1.6-3.6-1.6-5.5C5.3 9.8 10.1 5.1 16 5.1s10.6 4.7 10.6 10.5S21.9 26.2 16 26.2zm5.8-7.9c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1-.3-.2-1.4-.5-2.6-1.6-1-.9-1.6-1.9-1.8-2.2-.2-.3 0-.5.1-.7l.5-.6c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.1-1.2 2.8s1.2 3.2 1.4 3.5c.2.2 2.3 3.6 5.7 5 .8.3 1.4.5 1.9.7.8.3 1.5.2 2.1.1.6-.1 1.9-.8 2.2-1.5.3-.7.3-1.4.2-1.5-.1-.2-.3-.3-.6-.4z"/></svg>'
+
+
+def page(path, title_es, title_en, desc, body, og_img='/assets/img/og-rp-trading.jpg'):
+    cur = path
+    nav = ''.join(
+        f'<a href="{h}"{" aria-current=\"page\"" if h == cur else ""}>{t(es, en)}</a>' for h, es, en in NAV)
+    mnav = ''.join(f'<a href="{h}">{t(es, en)}</a>' for h, es, en in NAV)
+    ld = {
+        "@context": "https://schema.org", "@type": "Organization", "name": "RP Trading",
+        "alternateName": "RP Trading · Trade Intelligence & Global Markets",
+        "url": DOMAIN + "/", "logo": DOMAIN + "/assets/img/logo-rp-trading.png", "email": EMAIL,
+        "slogan": "Turning Market Intelligence into Global Opportunities",
+        "address": {"@type": "PostalAddress", "addressLocality": "La Paz", "addressRegion": "Baja California Sur", "addressCountry": "MX"},
+        "founder": {"@type": "Person", "name": "Roxana Pelayo Bermúdez", "jobTitle": "International Trade Advisor · Business Development Leader"},
+    }
+    doc = f'''<!DOCTYPE html>
+<html lang="es" data-lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{html.escape(title_es)}</title>
+<meta name="description" content="{html.escape(desc)}">
+<meta name="theme-color" content="#0b1f3a">
+<link rel="canonical" href="{DOMAIN}{path}">
+<link rel="icon" href="/assets/img/isotipo-rp.png" type="image/png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="RP Trading">
+<meta property="og:locale" content="es_MX">
+<meta property="og:title" content="{html.escape(title_es)}">
+<meta property="og:description" content="{html.escape(desc)}">
+<meta property="og:url" content="{DOMAIN}{path}">
+<meta property="og:image" content="{DOMAIN}{og_img}">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css">
+<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
+</head>
+<body>
+<header class="site-header">
+  <div class="bar">
+    <a class="brand" href="/" aria-label="RP Trading"><img src="/assets/img/isotipo-rp.png" alt="" width="55" height="46"><span class="wm"><b>RP TRADING</b><small>Trade Intelligence & Global Markets</small></span></a>
+    <nav class="nav" aria-label="Principal">{nav}</nav>
+    <div class="tools">
+      <div class="lang"><button data-set-lang="es">ES</button><button data-set-lang="en">EN</button></div>
+      <a class="btn btn-gold header-cta" href="/contacto/">{t("Agendar sesión", "Book a session")}</a>
+      <button class="burger" data-open-menu aria-label="Menú">☰</button>
+    </div>
+  </div>
+</header>
+<div class="mobile-menu" role="dialog" aria-label="Menú">
+  <button class="close" data-close-menu aria-label="Cerrar">×</button>
+  <nav>{mnav}</nav>
+  <div class="lang" style="margin-top:34px"><button data-set-lang="es">ES</button><button data-set-lang="en">EN</button></div>
+</div>
+<main>
+{body}
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="cols">
+      <div>
+        <img src="/assets/img/logo-rp-trading-light.png" alt="RP Trading" width="100" height="70">
+        <p style="font-family:var(--serif);font-style:italic;color:#e9dcb0;font-size:1.05rem">“Turning Market Intelligence into Global Opportunities”</p>
+        <p>{t("Desarrollo de negocios internacionales, inteligencia comercial y representación de productores mexicanos ante compradores globales.", "International business development, trade intelligence and representation of Mexican producers before global buyers.")}</p>
+      </div>
+      <div>
+        <h4>{t("Navegación", "Navigation")}</h4>
+        {mnav}
+      </div>
+      <div>
+        <h4>{t("Contacto", "Contact")}</h4>
+        <a href="mailto:{EMAIL}">{EMAIL}</a>
+        <a href="https://wa.me/{WA}" target="_blank" rel="noopener">WhatsApp</a>
+        <p style="margin-top:14px">La Paz, Baja California Sur, México</p>
+        <p>{t("Cobertura: Europa · Medio Oriente · Asia", "Coverage: Europe · Middle East · Asia")}</p>
+      </div>
+    </div>
+    <div class="legal"><span>© <span data-year>2026</span> RP Trading · Roxana Pelayo Bermúdez</span><span>tradingrp.com</span></div>
+  </div>
+</footer>
+<a class="wa" href="https://wa.me/{WA}?text=Hola%20RP%20Trading%2C%20me%20interesa%20una%20sesi%C3%B3n%20estrat%C3%A9gica." target="_blank" rel="noopener" aria-label="WhatsApp">{WA_SVG}</a>
+<script src="/assets/site.js"></script>
+</body>
+</html>
+'''
+    out = os.path.join(ROOT, path.strip('/'), 'index.html') if path != '/' else os.path.join(ROOT, 'index.html')
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    open(out, 'w', encoding='utf-8').write(doc)
+
+
+def img(name, alt, cls=''):
+    return f'<img src="/assets/img/{name}.jpg" alt="{html.escape(alt)}" loading="lazy" class="{cls}">'
+
+
+def hero(name, eyebrow, title, lead, actions='', short=False):
+    return f'''<section class="hero{' short' if short else ''}" style="padding:0">
+  <img class="bg" src="/assets/img/{name}.jpg" alt="" fetchpriority="high">
+  <div class="wrap">
+    <span class="eyebrow" style="color:var(--gold)">{eyebrow}</span>
+    <h1>{title}</h1>
+    <p class="lead">{lead}</p>
+    {f'<div class="actions">{actions}</div>' if actions else ''}
+  </div>
+</section>'''
+
+
+def head(eyebrow, title, lead='', center=False):
+    return f'''<div class="sec-head{' center' if center else ''} reveal">
+  <span class="eyebrow">{eyebrow}</span>
+  <h2>{title}</h2>
+  <hr class="rule">
+  {f'<p class="lead">{lead}</p>' if lead else ''}
+</div>'''
+
+
+def cta_band():
+    return f'''<section class="cta-band on-dark">
+  <div class="wrap center reveal">
+    <span class="eyebrow">{t("Sesión estratégica sin costo", "Complimentary strategy session")}</span>
+    <h2 style="max-width:820px;margin:0 auto 18px">{t("Convirtamos su próxima feria en un cierre de exportación.", "Let’s turn your next trade fair into a closed export deal.")}</h2>
+    <p class="lead">{t("Definimos ferias prioritarias, presupuesto por evento y metas de retorno antes de comprometer un solo peso en un stand.", "We define priority fairs, budget per event and return targets before you commit a single peso to a booth.")}</p>
+    <div class="actions" style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:28px">
+      <a class="btn btn-gold" href="/contacto/">{t("Agendar sesión", "Book a session")}</a>
+      <a class="btn btn-line" href="https://wa.me/{WA}" target="_blank" rel="noopener">WhatsApp</a>
+    </div>
+  </div>
+</section>'''
+
+
+# ------------------------------------------------------------------
+# Contenido compartido
+# ------------------------------------------------------------------
+SERVICES = [
+    ("Inteligencia de mercados", "Market intelligence",
+     "Estudios con levantamiento de campo propio, georreferenciación y análisis estadístico.",
+     "Studies with our own field surveys, geo-referencing and statistical analysis."),
+    ("Asesoría de exportación", "Export advisory",
+     "Diagnóstico exportador, requisitos sanitarios por destino, costeo y documentación.",
+     "Export readiness assessment, sanitary requirements by destination, costing and documentation."),
+    ("Representación internacional", "International representation",
+     "Ferias, misiones comerciales y agenda B2B de compradores calificados.",
+     "Trade fairs, trade missions and B2B agendas with qualified buyers."),
+    ("Desarrollo de negocios", "Business development",
+     "Prospección, negociación, conversión de prospectos y seguimiento comercial.",
+     "Prospecting, negotiation, lead conversion and commercial follow-up."),
+    ("Marca y material comercial", "Brand & sales collateral",
+     "Catálogos técnicos, fichas de producto y colateral bilingüe español–inglés.",
+     "Technical catalogues, product sheets and bilingual Spanish–English collateral."),
+    ("Planeación logística", "Logistics planning",
+     "Rutas, incoterms, coordinación de embarque y trazabilidad de la operación.",
+     "Routes, Incoterms, shipment coordination and end-to-end traceability."),
+]
+
+METHOD = [
+    ("Diagnóstico comercial", "Commercial diagnosis",
+     "Análisis de producto, empresa y mercados con mayor potencial real de colocación.",
+     "Analysis of product, company and the markets with the greatest real placement potential."),
+    ("Planeación estratégica", "Strategic planning",
+     "Selección de la feria o canal adecuado y diseño de la estrategia comercial.",
+     "Selection of the right fair or channel and design of the commercial strategy."),
+    ("Preparación", "Preparation",
+     "Material comercial, catálogos técnicos, agenda de citas, logística y representación.",
+     "Sales materials, technical catalogues, meeting agenda, logistics and representation."),
+    ("Participación internacional", "International participation",
+     "Representación comercial en piso, reuniones B2B, networking y promoción.",
+     "On-floor commercial representation, B2B meetings, networking and promotion."),
+    ("Seguimiento comercial", "Commercial follow-up",
+     "Cotizaciones, prospección activa, negociación y seguimiento post-feria.",
+     "Quotations, active prospecting, negotiation and post-fair follow-up."),
+    ("Consolidación", "Consolidation",
+     "Conversión de prospectos en clientes, relaciones de largo plazo y expansión.",
+     "Turning prospects into clients, long-term relationships and expansion."),
+]
+
+FAIRS = [
+    ("SIAL París", "Europa · Francia", "Europe · France", "17–21 oct 2026", "Oct 17–21, 2026",
+     "La feria de innovación alimentaria más grande del mundo junto con Anuga, con cerca de 285,000 visitantes profesionales de más de 190 países. Puerta de entrada al retail europeo y a la distribución gourmet.",
+     "The world’s largest food innovation fair alongside Anuga, with about 285,000 trade visitors from more than 190 countries. The gateway to European retail and gourmet distribution.",
+     ("Vitrina Europa", "Europe Showcase"),
+     [("Stand llave en mano + diseño de marca", "Turnkey booth + brand design"), ("10 citas B2B pre-agendadas", "10 pre-scheduled B2B meetings"), ("Catálogo bilingüe ES/EN", "Bilingual ES/EN catalogue"), ("Logística y visado Schengen", "Logistics and Schengen visa")]),
+    ("Gulfood Dubái", "Medio Oriente · EAU", "Middle East · UAE", "15–19 mar 2027", "Mar 15–19, 2027",
+     "El evento de alimentos y bebidas más grande e influyente del mundo, en dos sedes (DWTC y Dubai Exhibition Centre). Reúne fabricantes, exportadores, compradores y distribuidores globales.",
+     "The world’s largest and most influential food & beverage event, across two venues (DWTC and Dubai Exhibition Centre), bringing together manufacturers, exporters, buyers and global distributors.",
+     ("Puente del Golfo", "Gulf Bridge"),
+     [("Stand premium en pabellón F&B", "Premium booth in the F&B pavilion"), ("15 citas con importadores del CCG", "15 meetings with GCC importers"), ("Gestión halal y documentación", "Halal management and documentation"), ("Intérprete árabe/inglés en piso", "Arabic/English interpreter on the floor")]),
+    ("FOODEX Japan", "Asia · Japón", "Asia · Japan", "9–12 mar 2027", "Mar 9–12, 2027",
+     "La feria profesional #1 de alimentos y bebidas de Asia, en Tokyo Big Sight. Sirve al mercado japonés y a Corea, Taiwán, China y Hong Kong: puerta de entrada para langosta y mariscos mexicanos.",
+     "Asia’s #1 professional food & beverage fair at Tokyo Big Sight, serving Japan as well as Korea, Taiwan, China and Hong Kong — an ideal gateway for Mexican lobster and seafood.",
+     ("Ruta Asia-Pacífico", "Asia-Pacific Route"),
+     [("Espacio en pabellón Seafood", "Space in the Seafood pavilion"), ("Cata de producto para compradores", "Product tasting for buyers"), ("12 reuniones con tradings japonesas", "12 meetings with Japanese trading houses"), ("Envío refrigerado de muestras", "Refrigerated sample shipping")]),
+    ("China Fisheries & Seafood Expo", "Asia · China (Qingdao)", "Asia · China (Qingdao)", "28–30 oct 2026", "Oct 28–30, 2026",
+     "El evento comercial de mariscos más grande de Asia y uno de los más influyentes del mundo, en uno de los mercados de mariscos de más rápido crecimiento.",
+     "Asia’s largest seafood trade event and one of the most influential worldwide, in one of the fastest-growing seafood markets.",
+     ("Mar de Oriente", "Eastern Sea"),
+     [("Stand en zona Seafood internacional", "Booth in the international Seafood area"), ("Agenda con importadores chinos", "Agenda with Chinese importers"), ("Fichas técnicas en mandarín", "Technical sheets in Mandarin"), ("Asesoría sanitaria y aduanal China", "China sanitary and customs advisory")]),
+    ("Seafood Expo Global", "Europa · España (Barcelona)", "Europe · Spain (Barcelona)", "20–22 abr 2027", "Apr 20–22, 2027",
+     "Feria líder mundial de mariscos: 5 salones y 53,000 m² que reúnen toda la cadena de suministro. La plataforma más fuerte para posicionar langosta y la línea Be Frost en Europa.",
+     "The world’s leading seafood fair: 5 halls and 53,000 m² gathering the entire supply chain — the strongest platform to position lobster and the Be Frost line in Europe.",
+     ("Langosta al Mundo", "Lobster to the World"),
+     [("Stand en pabellón de mariscos", "Booth in the seafood pavilion"), ("Postulación a Seafood Excellence", "Seafood Excellence award entry"), ("15 citas con compradores clave", "15 meetings with key buyers"), ("Branding + degustación en vivo", "Branding + live tasting")]),
+    ("Anuga", "Europa · Alemania (Colonia)", "Europe · Germany (Cologne)", "9–13 oct 2027", "Oct 9–13, 2027",
+     "La contraparte bienal de SIAL y una de las dos grandes citas mundiales de alimentos y bebidas, con fortísima presencia internacional de compradores y distribuidores.",
+     "SIAL’s biennial counterpart and one of the two great global food & beverage meetings, with a very strong international presence of buyers and distributors.",
+     ("Sello Europa Premium", "Europe Premium Seal"),
+     [("Stand en salón temático afín", "Booth in the matching theme hall"), ("Agenda de distribución paneuropea", "Pan-European distribution agenda"), ("Material de marca premium", "Premium brand materials"), ("Logística integral Colonia", "Full logistics in Cologne")]),
+    ("Food Bangladesh Int’l Expo", "Asia · Bangladesh (Dhaka)", "Asia · Bangladesh (Dhaka)", "2027 · por confirmar", "2027 · to be confirmed",
+     "Feria líder de alimentos del sur de Asia, mercado emergente a monitorear. Plataforma de tanteo para producto halal y agroalimentos hacia una región en expansión.",
+     "South Asia’s leading food fair, an emerging market to watch — a testing platform for halal products and agri-food in an expanding region.",
+     ("Explorador Emergente", "Emerging Explorer"),
+     [("Espacio compartido o misión comercial", "Shared space or trade mission"), ("Sondeo de demanda regional", "Regional demand survey"), ("Contactos halal y distribución", "Halal and distribution contacts"), ("Reporte de oportunidad de mercado", "Market opportunity report")]),
+]
+
+TIERS = [
+    ("Explorador", "Explorer", "Presencia", "Presence", False,
+     [("Acreditación y agenda de visita", "Accreditation and visit agenda"), ("5 citas B2B pre-agendadas", "5 pre-scheduled B2B meetings"), ("Logística y visado básico", "Basic logistics and visa"), ("Reporte de prospectos", "Prospect report")],
+     ("Tantear mercado", "Testing the market")),
+    ("Embajador", "Ambassador", "Representación", "Representation", True,
+     [("Todo lo del nivel Explorador", "Everything in Explorer"), ("Stand con diseño de marca", "Branded booth design"), ("10–15 citas con compradores", "10–15 buyer meetings"), ("Intérprete y representación en piso", "Interpreter and on-floor representation"), ("Catálogos y fichas bilingües", "Bilingual catalogues and sheets")],
+     ("Cerrar acuerdos", "Closing deals")),
+    ("Insignia", "Flagship", "Llave en mano", "Turnkey", False,
+     [("Todo lo del nivel Embajador", "Everything in Ambassador"), ("Stand premium en ubicación estratégica", "Premium booth in a strategic location"), ("Envío de muestras y degustación", "Sample shipping and tasting"), ("Campaña de prensa y postulación a premios", "Press campaign and award entries"), ("Cierre de contratos + seguimiento post-feria", "Contract closing + post-fair follow-up")],
+     ("Lanzar marca", "Launching a brand")),
+]
+
+
+def services_grid(dark=False):
+    cards = ''.join(f'''<article class="card reveal"><span class="num">0{i+1}</span><h3>{t(a, b)}</h3><p>{t(c, d)}</p></article>'''
+                    for i, (a, b, c, d) in enumerate(SERVICES))
+    return f'<div class="grid g3">{cards}</div>'
+
+
+def method_steps():
+    return '<div class="steps">' + ''.join(
+        f'<div class="step reveal"><span class="n">0{i+1}</span><h3>{t(a, b)}</h3><p>{t(c, d)}</p></div>'
+        for i, (a, b, c, d) in enumerate(METHOD)) + '</div>'
+
+
+def tiers_html():
+    out = []
+    for es, en, kes, ken, feat, items, ideal in TIERS:
+        lis = ''.join(f'<li>{t(a, b)}</li>' for a, b in items)
+        out.append(f'''<div class="tier{' featured' if feat else ''} reveal">
+  {f'<span class="badge">{t("Más solicitado", "Most requested")}</span>' if feat else ''}
+  <span class="kind">{t(kes, ken)}</span><h3>{t(es, en)}</h3><ul>{lis}</ul>
+  <p class="ideal">{t("Ideal para", "Ideal for")}: <b>{t(*ideal)}</b></p>
+</div>''')
+    return '<div class="grid g3">' + ''.join(out) + '</div>'
+
+
+# ------------------------------------------------------------------
+# INICIO
+# ------------------------------------------------------------------
+home = hero(
+    'gulfood-pabellon-mexico',
+    'Trade Intelligence · Global Markets',
+    t("Llevamos el producto mexicano a las mesas que deciden el comercio global.",
+      "We bring Mexican products to the tables where global trade is decided."),
+    t("Brazo exportador, asesor estratégico y unidad de inteligencia comercial para productores y empresas que buscan colocar su producto en mercados globales.",
+      "Export arm, strategic advisor and trade intelligence unit for producers and companies seeking to place their products in global markets."),
+    f'<a class="btn btn-gold" href="/servicios/">{t("Conocer servicios", "Our services")}</a><a class="btn btn-line" href="/contacto/">{t("Agendar sesión estratégica", "Book a strategy session")}</a>',
+)
+home += f'''
+<div class="stats"><div class="wrap"><div class="grid g4">
+  <div class="stat"><b>15+</b><span>{t("años en comercialización internacional", "years in international trade")}</span></div>
+  <div class="stat"><b>4</b><span>{t("destinos de exportación directa: Japón, EAU, India y Europa", "direct export destinations: Japan, UAE, India and Europe")}</span></div>
+  <div class="stat"><b>7</b><span>{t("ferias estratégicas en el calendario 2026–2027", "strategic fairs in the 2026–2027 calendar")}</span></div>
+  <div class="stat"><b>3</b><span>{t("continentes: Europa, Medio Oriente y Asia", "continents: Europe, Middle East and Asia")}</span></div>
+</div></div></div>
+
+<section class="sec-white"><div class="wrap split">
+  <div class="reveal">
+    <span class="eyebrow">{t("Quiénes somos", "Who we are")}</span>
+    <h2>{t("Del productor mexicano al comprador internacional.", "From the Mexican producer to the international buyer.")}</h2>
+    <hr class="rule">
+    <p>{t("RP Trading es una empresa mexicana especializada en desarrollo de negocios internacionales. Entendemos al productor mexicano —su escala, sus tiempos, sus retos y el valor real de lo que produce— y sabemos traducirlo al lenguaje que exige el comprador internacional.",
+          "RP Trading is a Mexican company specialized in international business development. We understand the Mexican producer —their scale, timing, challenges and the real value of what they produce— and we know how to translate it into the language international buyers require.")}</p>
+    <p>{t("Exportar no debe depender de la improvisación, sino de una estrategia bien diseñada, relaciones sólidas y conocimiento profundo de cada mercado. Acompañamos a las empresas antes, durante y después de cada proceso de internacionalización.",
+          "Exporting should not depend on improvisation, but on a well-designed strategy, solid relationships and deep knowledge of each market. We support companies before, during and after every internationalization process.")}</p>
+    <p class="quote">{t("No entregamos un diagnóstico: entregamos un comprador.", "We don’t deliver a diagnosis: we deliver a buyer.")}</p>
+    <a class="btn btn-navy" href="/nosotros/">{t("Conocer a RP Trading", "Meet RP Trading")}</a>
+  </div>
+  <div class="frame-wrap reveal"><div class="frame">{img("roxana-retrato", "Roxana Pelayo Bermúdez, directora de RP Trading")}</div>
+    <p class="caption">Roxana Pelayo Bermúdez · International Trade Advisor · Business Development Leader</p></div>
+</div></section>
+
+<section><div class="wrap">
+  {head(t("Líneas de servicio", "Service lines"), t("Todo lo que exige exportar, en una sola solución.", "Everything exporting requires, in a single solution."),
+        t("Exportar no consiste únicamente en participar en una feria internacional. Implica estrategia, inteligencia de mercado, relaciones comerciales, logística, negociación, representación institucional y seguimiento.",
+          "Exporting is not just about attending an international fair. It involves strategy, market intelligence, business relationships, logistics, negotiation, institutional representation and follow-up."))}
+  {services_grid()}
+  <p style="margin-top:34px" class="reveal"><a class="btn btn-navy" href="/servicios/">{t("Ver servicios y metodología", "Services and methodology")}</a></p>
+</div></section>
+
+<section class="sec-navy on-dark"><div class="wrap">
+  {head(t("Metodología", "Methodology"), t("Seis fases, del diagnóstico a la consolidación del mercado.", "Six phases, from diagnosis to market consolidation."))}
+  {method_steps()}
+</div></section>
+
+<section class="sec-white"><div class="wrap split rev">
+  <div class="reveal">
+    <span class="eyebrow">{t("Ferias 2026–2027", "Trade fairs 2026–2027")}</span>
+    <h2>{t("Su marca mexicana en las ferias más influyentes del mundo.", "Your Mexican brand at the world’s most influential fairs.")}</h2>
+    <hr class="rule">
+    <p>{t("Asistir a una feria internacional no es comprar un stand: es orquestar decenas de decisiones —visado, logística, traducción, protocolo, agenda de compradores— que definen si el viaje genera contratos o solo gastos.",
+          "Attending an international fair is not buying a booth: it means orchestrating dozens of decisions —visas, logistics, translation, protocol, buyer agenda— that determine whether the trip produces contracts or just expenses.")}</p>
+    <div class="marquee" style="justify-content:flex-start;margin:24px 0 30px;font-size:1.05rem">
+      <span>SIAL París</span><span>Gulfood Dubái</span><span>FOODEX Japan</span><span>China Fisheries</span><span>Seafood Expo Global</span><span>Anuga</span>
+    </div>
+    <a class="btn btn-gold" href="/ferias/">{t("Ver calendario y paquetes", "Calendar and packages")}</a>
+  </div>
+  <div class="frame-wrap reveal"><div class="frame wide">{img("gulfood-2026-tradenex", "Representación en Gulfood Dubái 2026")}</div>
+    <p class="caption">{t("Gulfood Dubái 2026 · Pabellón México", "Gulfood Dubai 2026 · Mexico Pavilion")}</p></div>
+</div></section>
+
+<section class="sec-sand"><div class="wrap split">
+  <div class="frame-wrap reveal"><div class="frame wide">{img("langosta-viva", "Langosta viva de Baja California Sur")}</div></div>
+  <div class="reveal">
+    <span class="eyebrow">{t("Caso de éxito", "Success story")}</span>
+    <h2>{t("Langosta viva de Comondú, directo a Japón.", "Live lobster from Comondú, straight to Japan.")}</h2>
+    <hr class="rule">
+    <p>{t("La participación en FOODEX Japón llevó a la firma de un contrato de exportación de langosta viva por un periodo inicial de 10 años para la industria pesquera del Municipio de Comondú, Baja California Sur. Lograrlo requirió adaptar la regulación federal, con la creación de la categoría «vivo» en las guías de pesca de traslado.",
+          "Taking part in FOODEX Japan led to a live lobster export contract with an initial 10-year term for the fishing industry of Comondú, Baja California Sur. It required adapting federal regulations, including the creation of a “live” category in fishing transport permits.")}</p>
+    <p>{t("Roxana Pelayo fue la primera mujer originaria de Comondú en exportar langosta viva sin intermediarios al continente asiático.",
+          "Roxana Pelayo was the first woman from Comondú to export live lobster to Asia without intermediaries.")}</p>
+    <a class="btn btn-navy" href="/logros/">{t("Ver logros y trayectoria", "Track record")}</a>
+  </div>
+</div></section>
+
+<section class="sec-white"><div class="wrap">
+  {head(t("Diplomacia comercial", "Commercial diplomacy"), t("Relaciones institucionales que abren puertas.", "Institutional relationships that open doors."),
+        t("Vinculación con la Embajada de México en Emiratos Árabes Unidos y con representaciones diplomáticas de EAU, India, Alemania, Japón, Serbia y Belice.",
+          "Ties with the Embassy of Mexico in the United Arab Emirates and with diplomatic missions of the UAE, India, Germany, Japan, Serbia and Belize."), center=True)}
+  <div class="mosaic">
+    <figure class="wide">{img("embajada-mexico-eau", "Embajada de México en EAU")}<figcaption>{t("Embajada de México en EAU", "Embassy of Mexico in the UAE")}</figcaption></figure>
+    <figure class="tall">{img("embajador-alemania", "Encuentro con el embajador de México en Alemania")}<figcaption>{t("Embajada de México en Alemania", "Embassy of Mexico in Germany")}</figcaption></figure>
+    <figure class="tall">{img("embajada-eau", "Embajada de EAU en México")}<figcaption>{t("Embajada de EAU en México", "UAE Embassy in Mexico")}</figcaption></figure>
+    <figure>{img("embajada-china", "Embajada de China en México")}<figcaption>{t("Embajada de China en México", "Embassy of China in Mexico")}</figcaption></figure>
+    <figure>{img("grupo-amistad-serbia", "Grupo de Amistad México–Serbia")}<figcaption>{t("Grupo de Amistad México–Serbia", "Mexico–Serbia Friendship Group")}</figcaption></figure>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  {head(t("A quién acompañamos", "Who we work with"), t("Públicos objetivo", "Target clients"))}
+  <div class="grid g4">
+    <article class="card reveal"><h3>{t("Productores", "Producers")}</h3><p>{t("Agroalimentarios y pesqueros con capacidad instalada y sin experiencia exportadora.", "Agri-food and fishing producers with installed capacity and no export experience.")}</p></article>
+    <article class="card reveal"><h3>{t("Exportadores", "Exporters")}</h3><p>{t("Empresas que buscan diversificar mercados y reducir su dependencia de un solo destino.", "Companies seeking to diversify markets and reduce dependence on a single destination.")}</p></article>
+    <article class="card reveal"><h3>{t("Gobiernos", "Governments")}</h3><p>{t("Gobiernos estatales y organismos de promoción de la oferta exportable regional.", "State governments and agencies promoting regional exportable supply.")}</p></article>
+    <article class="card reveal"><h3>{t("Cooperativas", "Cooperatives")}</h3><p>{t("Cooperativas y federaciones del sector primario.", "Cooperatives and federations of the primary sector.")}</p></article>
+  </div>
+</div></section>
+{cta_band()}
+'''
+page('/', 'RP Trading | Trade Intelligence & Global Markets · Exportación de productos mexicanos', '',
+     'RP Trading, La Paz, Baja California Sur: inteligencia de mercados, asesoría de exportación, representación en ferias internacionales y desarrollo de negocios para productores mexicanos.',
+     home)
+
+# ------------------------------------------------------------------
+# NOSOTROS
+# ------------------------------------------------------------------
+TIMELINE = [
+    ("2007", "VI Aquamar Internacional", "Veracruz, México"),
+    ("2009", "European Seafood Exposition", t("Bruselas, Bélgica", "Brussels, Belgium")),
+    ("2009", "Expo China–México", t("Ciudad de México", "Mexico City")),
+    ("2009", t("Encuentro de Negocios México–Francia", "Mexico–France Business Meeting"), ""),
+    ("2010", t("Misión comercial BCS–Asia y FOODEX Japón", "BCS–Asia trade mission and FOODEX Japan"), t("Tokio, Japón · origen del contrato de langosta viva", "Tokyo, Japan · origin of the live lobster contract")),
+    ("2012", t("Importación de 13 contenedores para Baja California Sur", "Import of 13 containers for Baja California Sur"), t("12 de balones y 1 de mini laptops", "12 of balls and 1 of mini laptops")),
+    ("2023", t("Feria de Cantón", "Canton Fair"), "China"),
+    ("2024", "Fruit Logistica", t("Berlín, Alemania · nueces e higos de Sonora", "Berlin, Germany · Sonora pecans and figs")),
+    ("2024", "Gulfood", t("Dubái, EAU", "Dubai, UAE")),
+    ("2025", "Gulf Bar Show", t("Dubái · representación de oferta exportable estatal", "Dubai · representing state exportable supply")),
+    ("2026", "Gulfood Dubái", t("Pabellón México", "Mexico Pavilion")),
+]
+tl = ''.join(f'<div class="tl reveal"><span class="yr">{y}</span><h4>{h}</h4>{f"<p>{p}</p>" if p else ""}</div>' for y, h, p in TIMELINE)
+VALUES = [("Integridad", "Integrity"), ("Compromiso", "Commitment"), ("Excelencia", "Excellence"), ("Confianza", "Trust"),
+          ("Innovación", "Innovation"), ("Profesionalismo", "Professionalism"), ("Visión global", "Global vision"), ("Largo plazo", "Long-term")]
+about = hero('roxana-abu-dhabi', t("Nosotros", "About us"),
+             t("Experiencia que genera oportunidades.", "Experience that creates opportunities."),
+             t("Más de quince años llevando productos mexicanos a Asia, Medio Oriente y Europa.", "More than fifteen years taking Mexican products to Asia, the Middle East and Europe."), short=True)
+about += f'''
+<section class="sec-white"><div class="wrap split">
+  <div class="frame-wrap reveal"><div class="frame">{img("roxana-retrato-2", "Roxana Pelayo Bermúdez")}</div></div>
+  <div class="reveal">
+    <span class="eyebrow">{t("Liderazgo", "Leadership")}</span>
+    <h2>Roxana Pelayo Bermúdez</h2>
+    <p class="tagline">International Trade Advisor · Business Development Leader</p>
+    <hr class="rule">
+    <p>{t("Empresaria originaria de Baja California Sur. Su trabajo consiste en promover los productos mexicanos en el mercado internacional, facilitando los medios y coordinando la logística de exportación del producto en tiempo y forma.",
+          "Entrepreneur from Baja California Sur. Her work is to promote Mexican products in the international market, providing the means and coordinating export logistics on time and in full.")}</p>
+    <p>{t("Cuenta con más de 15 años en la comercialización al extranjero. Sabe de primera mano la importancia del vínculo con las embajadas: un enlace de apoyo mutuo que respalda a ambos países para una comunicación efectiva con el objetivo de lograr compromisos de compra.",
+          "She has more than 15 years of experience in international trade, and knows first-hand the importance of ties with embassies: a link of mutual support that backs both countries in communicating effectively to secure purchase commitments.")}</p>
+    <p>{t("Su trayectoria incluye participación en ferias internacionales, relaciones institucionales, exportación de productos mexicanos, desarrollo de mercados y representación comercial en Europa, Asia y Medio Oriente.",
+          "Her track record includes international trade fairs, institutional relations, exports of Mexican products, market development and commercial representation in Europe, Asia and the Middle East.")}</p>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="grid g2">
+    <article class="card reveal"><span class="num">{t("Misión", "Mission")}</span><p style="font-size:1.08rem;color:var(--ink)">{t("Convertir el potencial productivo de las empresas mexicanas en operaciones de exportación reales, rentables y sostenibles, mediante inteligencia de mercado, asesoría especializada y representación comercial internacional que reduzca la distancia entre el productor mexicano y los compradores de mayor valor del mundo.",
+      "To turn the productive potential of Mexican companies into real, profitable and sustainable export operations through market intelligence, specialized advisory and international commercial representation that closes the gap between Mexican producers and the world’s highest-value buyers.")}</p></article>
+    <article class="card reveal"><span class="num">{t("Visión", "Vision")}</span><p style="font-size:1.08rem;color:var(--ink)">{t("Convertir a las empresas mexicanas en ejemplo internacional de exportación, consolidando operaciones estables en mercados globales y elevando a México a un nuevo nivel exportador: reconocido no solo como proveedor de productos, sino como origen de valor, calidad y confianza comercial duradera.",
+      "To make Mexican companies an international example of exporting, consolidating stable operations in global markets and raising Mexico to a new export level: recognized not only as a supplier of products, but as a source of value, quality and lasting commercial trust.")}</p></article>
+  </div>
+  <div class="reveal" style="margin-top:40px">
+    <span class="eyebrow">{t("Valores", "Values")}</span>
+    <div class="values">{''.join(f'<span>{t(a, b)}</span>' for a, b in VALUES)}</div>
+  </div>
+</div></section>
+
+<section class="sec-white"><div class="wrap split">
+  <div class="reveal">
+    {head(t("Trayectoria", "Track record"), t("Ferias y misiones desde 2007.", "Trade fairs and missions since 2007."))}
+    <div class="timeline">{tl}</div>
+  </div>
+  <div class="reveal">
+    <div class="frame-wrap"><div class="frame">{img("premio-mujer-del-ano", "Premio a la Mujer del Año de Comondú")}</div></div>
+    <p class="caption">{t("Reconocimiento «Mujer del Año de Comondú» a la titular de la empresa.", "“Woman of the Year of Comondú” award to the company’s head.")}</p>
+    <p class="quote" style="margin-top:46px">{t("Creemos que México posee productos capaces de competir con cualquier mercado del mundo.", "We believe Mexico has products able to compete in any market in the world.")}</p>
+    <p>{t("Nuestro trabajo consiste en abrir las puertas correctas, construir relaciones comerciales duraderas y representar con profesionalismo a las empresas que deciden expandirse internacionalmente.",
+          "Our job is to open the right doors, build lasting business relationships and represent with professionalism the companies that decide to expand internationally.")}</p>
+  </div>
+</div></section>
+
+<section class="sec-navy on-dark"><div class="wrap split">
+  <div class="reveal">
+    <span class="eyebrow">{t("Cómo trabajamos", "How we work")}</span>
+    <h2>{t("Información verificada en campo, no estimaciones de escritorio.", "Field-verified information, not desk estimates.")}</h2>
+    <hr class="rule">
+    <p>{t("Comunicación institucional, directa y con autoridad técnica. Cada afirmación se sostiene en experiencia verificable, con materiales bilingües español–inglés para cada mercado internacional.",
+          "Institutional, direct communication with technical authority. Every statement is backed by verifiable experience, with bilingual Spanish–English materials for every international market.")}</p>
+    <a class="btn btn-gold" href="/servicios/">{t("Ver servicios", "Our services")}</a>
+  </div>
+  <div class="frame-wrap reveal"><div class="frame wide">{img("gulfood-2026-reunion", "Reunión en Gulfood Dubái 2026")}</div></div>
+</div></section>
+{cta_band()}
+'''
+page('/nosotros/', 'Nosotros · Roxana Pelayo Bermúdez | RP Trading', '',
+     'Conozca a RP Trading y a Roxana Pelayo Bermúdez: más de 15 años en comercialización internacional, misión, visión, valores y trayectoria en ferias de Europa, Asia y Medio Oriente.', about)
+
+# ------------------------------------------------------------------
+# SERVICIOS
+# ------------------------------------------------------------------
+REP = [
+    ("Prospección y generación de leads", "Prospecting and lead generation",
+     [("Identificamos potenciales clientes para sus productos o servicios.", "We identify potential clients for your products or services."), ("Investigación de mercado para encontrar nuevos nichos y oportunidades.", "Market research to find new niches and opportunities.")]),
+    ("Negociación", "Negotiation",
+     [("Representamos a su empresa en las negociaciones con compradores.", "We represent your company in negotiations with buyers."), ("Buscamos las mejores condiciones y soluciones que satisfagan a ambas partes.", "We seek the best terms and solutions that satisfy both parties.")]),
+    ("Relaciones públicas", "Public relations",
+     [("Construimos relaciones sólidas con clientes y compradores.", "We build solid relationships with clients and buyers."), ("Red de contactos en su industria para futuras oportunidades.", "A network of contacts in your industry for future opportunities.")]),
+    ("Marketing y promoción", "Marketing and promotion",
+     [("Promoción en distintos canales y eventos de la industria.", "Promotion across channels and industry events."), ("Desarrollo de materiales de marketing.", "Development of marketing materials.")]),
+    ("Servicio post-venta", "After-sales service",
+     [("Soporte a clientes después de la venta para asegurar su satisfacción.", "Customer support after the sale to ensure satisfaction."), ("Atención a cualquier problema o queja.", "Handling of any issue or complaint.")]),
+    ("Diplomacia y cooperación", "Diplomacy and cooperation",
+     [("Vinculación con embajadas para conectar empresas con oportunidades internacionales.", "Ties with embassies to connect companies with international opportunities."), ("Delegaciones a mercado objetivo para atracción de inversiones (12 semanas).", "Delegations to target markets for investment attraction (12 weeks).")]),
+]
+rep_cards = ''.join(f'<article class="card reveal"><h3>{t(a, b)}</h3><ul>{"".join(f"<li>{t(x, y)}</li>" for x, y in items)}</ul></article>' for a, b, items in REP)
+services = hero('reunion-b2b-piso', t("Servicios", "Services"),
+                t("Una sola línea de mando, de la estrategia al contrato.", "One line of command, from strategy to contract."),
+                t("RP Trading reúne estrategia, inteligencia de mercado, relaciones comerciales, logística, negociación, representación institucional y seguimiento.",
+                  "RP Trading brings together strategy, market intelligence, business relationships, logistics, negotiation, institutional representation and follow-up."), short=True)
+services += f'''
+<section><div class="wrap">
+  {head(t("Líneas de servicio", "Service lines"), t("Seis líneas que cubren todo el proceso exportador.", "Six lines covering the entire export process."))}
+  {services_grid()}
+</div></section>
+
+<section class="sec-navy on-dark"><div class="wrap">
+  {head(t("Metodología de trabajo", "Methodology"), t("Seis fases secuenciales.", "Six sequential phases."), t("Del diagnóstico inicial a la consolidación del mercado.", "From the initial diagnosis to market consolidation."))}
+  {method_steps()}
+</div></section>
+
+<section class="sec-white"><div class="wrap split">
+  <div class="reveal">
+    <span class="eyebrow">{t("Acompañamiento de principio a fin", "End-to-end support")}</span>
+    <h2>{t("Antes, durante y después de cada feria.", "Before, during and after every fair.")}</h2>
+    <hr class="rule">
+    <div class="timeline">
+      <div class="tl"><span class="yr">{t("Antes", "Before")}</span><p>{t("Estrategia de feria, selección de productos, agenda de citas, preparación de materiales y trámites.", "Fair strategy, product selection, meeting agenda, materials and paperwork.")}</p></div>
+      <div class="tl"><span class="yr">{t("Durante", "During")}</span><p>{t("Representación en piso, interpretación, gestión de reuniones y seguimiento en tiempo real.", "On-floor representation, interpreting, meeting management and real-time follow-up.")}</p></div>
+      <div class="tl"><span class="yr">{t("Después", "After")}</span><p>{t("Consolidación de prospectos, cotizaciones, cierre de acuerdos y reporte de resultados con retorno estimado de la inversión.", "Lead consolidation, quotations, deal closing and results report with estimated return on investment.")}</p></div>
+    </div>
+  </div>
+  <div class="frame-wrap reveal"><div class="frame">{img("gulfood-b2b-golfo", "Reunión con comprador del Golfo en Gulfood")}</div>
+    <p class="caption">{t("Reuniones B2B en piso de exposición · Gulfood Dubái", "B2B meetings on the exhibition floor · Gulfood Dubai")}</p></div>
+</div></section>
+
+<section><div class="wrap">
+  {head(t("Representación comercial y asesoría", "Commercial representation & advisory"), t("Su equipo comercial en el extranjero.", "Your sales team abroad."))}
+  <div class="grid g3">{rep_cards}</div>
+</div></section>
+
+<section class="sec-sand"><div class="wrap">
+  {head(t("Niveles de acompañamiento", "Service levels"), t("Elija el nivel según sus objetivos por feria.", "Choose the level according to your goals for each fair."),
+        t("Todos los niveles pueden combinarse en un abono anual multi-feria con condiciones preferentes.", "All levels can be combined into an annual multi-fair plan with preferential terms."))}
+  {tiers_html()}
+  <p class="note" style="margin-top:22px">{t("Los alcances y coberturas se detallan en cotización formal.", "Scope and coverage are detailed in a formal quotation.")}</p>
+</div></section>
+{cta_band()}
+'''
+page('/servicios/', 'Servicios de exportación e inteligencia de mercados | RP Trading', '',
+     'Inteligencia de mercados, asesoría de exportación, representación internacional, desarrollo de negocios, material comercial bilingüe y planeación logística para empresas mexicanas.', services)
+
+# ------------------------------------------------------------------
+# FERIAS
+# ------------------------------------------------------------------
+fair_html = ''
+for i, (name, mes, men, des, den, ses, sen, pack, items) in enumerate(FAIRS, 1):
+    lis = ''.join(f'<li>{t(a, b)}</li>' for a, b in items)
+    fair_html += f'''<article class="fair reveal">
+  <div class="idx">{i}</div>
+  <div class="body"><span class="meta">{t(mes, men)}</span><h3 style="margin:6px 0 2px">{name}</h3><div class="date">{t(des, den)}</div><p style="color:var(--muted);margin-top:12px;font-size:.97rem">{t(ses, sen)}</p></div>
+  <div class="pack"><span class="meta">{t("Paquete", "Package")}</span><h4>{t(*pack)}</h4><ul>{lis}</ul></div>
+</article>'''
+fairs = hero('gulfood-serbia-stand', t("Propuesta de servicios · Ferias internacionales", "Service proposal · International trade fairs"),
+             t("Su marca mexicana, en las mesas que deciden el comercio global.", "Your Mexican brand, at the tables that decide global trade."),
+             t("Acompañamiento integral para llevar productos mexicanos a las ferias más influyentes de Europa, Medio Oriente y Asia durante 2026 y 2027.",
+               "Comprehensive support to take Mexican products to the most influential fairs in Europe, the Middle East and Asia in 2026 and 2027."),
+             f'<a class="btn btn-gold" href="/contacto/">{t("Diseñar mi calendario", "Plan my calendar")}</a>', short=True)
+fairs += f'''
+<div class="stats"><div class="wrap"><div class="grid g3">
+  <div class="stat"><b>07</b><span>{t("ferias estratégicas", "strategic fairs")}</span></div>
+  <div class="stat"><b>3</b><span>{t("continentes", "continents")}</span></div>
+  <div class="stat"><b>360°</b><span>{t("servicio integral", "full service")}</span></div>
+</div></div></div>
+
+<section class="sec-white"><div class="wrap">
+  {head(t("Por qué RP Trading", "Why RP Trading"), t("Cada feria, una operación comercial medible.", "Every fair, a measurable commercial operation."))}
+  <div class="grid g4">
+    <article class="card reveal"><h3>{t("Representación con trayectoria", "Proven representation")}</h3><p>{t("Exportación directa de productos mexicanos a Asia y el Golfo, con una red de contactos institucionales y comerciales ya establecida.", "Direct exports of Mexican products to Asia and the Gulf, with an established network of institutional and commercial contacts.")}</p></article>
+    <article class="card reveal"><h3>{t("Agenda de compradores", "Buyer agenda")}</h3><p>{t("Reuniones B2B pre-agendadas con importadores, distribuidores y cadenas antes de llegar al recinto.", "Pre-scheduled B2B meetings with importers, distributors and chains before you arrive at the venue.")}</p></article>
+    <article class="card reveal"><h3>{t("Logística sin fricciones", "Frictionless logistics")}</h3><p>{t("Visados, vuelos, hospedaje, traslados, envío de muestras y despacho aduanal coordinados por un solo equipo.", "Visas, flights, lodging, transfers, sample shipping and customs clearance coordinated by one team.")}</p></article>
+    <article class="card reveal"><h3>{t("Marca lista para exhibir", "Show-ready brand")}</h3><p>{t("Diseño de stand, catálogos bilingües, fichas técnicas y material de degustación con identidad de exportación profesional.", "Booth design, bilingual catalogues, technical sheets and tasting materials with a professional export identity.")}</p></article>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  {head(t("Calendario estratégico 2026–2027", "Strategic calendar 2026–2027"), t("Siete plataformas, un paquete a la medida para cada una.", "Seven platforms, a tailored package for each."),
+        t("Seleccionadas por volumen de compradores internacionales y afinidad con el producto mexicano de alto valor: mariscos, langosta, línea Be Frost y agroalimentos.",
+          "Selected for international buyer volume and affinity with high-value Mexican products: seafood, lobster, the Be Frost line and agri-food."))}
+  {fair_html}
+  <p class="note">{t("Fechas y sedes conforme a información pública de los organizadores a julio de 2026; sujetas a confirmación. Los paquetes son configurables por feria; alcances y coberturas se detallan en cotización formal.",
+      "Dates and venues according to organizers’ public information as of July 2026; subject to confirmation. Packages are configurable per fair; scope and coverage are detailed in a formal quotation.")}</p>
+</div></section>
+
+<section class="sec-sand"><div class="wrap">
+  {head(t("Modalidades", "Service levels"), t("Niveles de acompañamiento", "Support levels"))}
+  {tiers_html()}
+</div></section>
+{cta_band()}
+'''
+page('/ferias/', 'Ferias internacionales 2026–2027: SIAL, Gulfood, FOODEX | RP Trading', '',
+     'Calendario estratégico 2026–2027 de RP Trading: SIAL París, Gulfood Dubái, FOODEX Japan, China Fisheries, Seafood Expo Global, Anuga y Food Bangladesh, con paquetes de representación a la medida.', fairs)
+
+# ------------------------------------------------------------------
+# LOGROS
+# ------------------------------------------------------------------
+CASES = [
+    ("langosta-roja", t("Exportación · Asia", "Export · Asia"),
+     t("Langosta viva a Japón, sin intermediarios", "Live lobster to Japan, without intermediaries"),
+     [t("Contrato de exportación de langosta viva por un periodo inicial de 10 años, derivado de la participación en FOODEX Japón (2010).", "Live lobster export contract with an initial 10-year term, resulting from FOODEX Japan (2010)."),
+      t("Adaptación de la regulación federal: creación de la categoría «vivo» en las guías de pesca de traslado.", "Adaptation of federal regulations: creation of a “live” category in fishing transport permits."),
+      t("Temporada de mayo a noviembre, para la industria pesquera de Comondú, BCS.", "May–November season, for the fishing industry of Comondú, BCS."),
+      t("Primera mujer originaria de Comondú en exportar langosta viva sin intermediarios al continente asiático.", "First woman from Comondú to export live lobster to Asia without intermediaries.")]),
+    ("pitahaya-planta", t("Agroindustria", "Agribusiness"),
+     t("Frutas exóticas: de nicho a planta certificada", "Exotic fruit: from niche to certified plant"),
+     [t("FOODEX abrió la oportunidad de la pitahaya (dragon fruit) por su alto valor de mercado.", "FOODEX opened the opportunity for dragon fruit given its high market value."),
+      t("Tras cuatro años de cultivo en Baja California Sur se inició la producción.", "After four years of cultivation in Baja California Sur, production began."),
+      t("Primera planta certificada de frutas exóticas (yaka, pitahaya y rambután) en Cd. Insurgentes, Comondú.", "First certified exotic fruit plant (jackfruit, dragon fruit and rambutan) in Cd. Insurgentes, Comondú."),
+      t("La demanda internacional permitió ampliar el contrato de exportación de 10 a 20 años.", "International demand allowed the export contract to be extended from 10 to 20 years.")]),
+    ("pecans-and-figs", t("Ferias · Europa y Golfo", "Fairs · Europe and the Gulf"),
+     t("Nueces e higos de Sonora al mercado internacional", "Sonora pecans and figs go international"),
+     [t("Participación en Fruit Logistica (Berlín) y Gulfood (Dubái) en 2024.", "Participation in Fruit Logistica (Berlin) and Gulfood (Dubai) in 2024."),
+      t("Proceso de certificación bajo el estándar GlobalGAP.", "Certification process under the GlobalGAP standard."),
+      t("Impulso a cooperativas de productores para un suministro estable y de calidad.", "Promotion of producer cooperatives for a stable, quality supply.")]),
+    ("dubai-skyline", t("Desarrollo de mercados", "Market development"),
+     t("Carnes gourmet: nuevos canales y certificación Halal", "Gourmet meats: new channels and Halal certification"),
+     [t("Acompañamiento a una empresa argentina de carnes para explorar canales de venta internacionales.", "Support for an Argentine meat company exploring international sales channels."),
+      t("Apertura de cuentas en el extranjero para gestionar flujos en divisas y reducir pérdidas cambiarias.", "Opening of foreign accounts to manage foreign-currency flows and reduce exchange losses."),
+      t("Ampliación del catálogo con nuevos cortes y presentaciones; certificación Halal para Medio Oriente.", "Catalogue expanded with new cuts and presentations; Halal certification for the Middle East.")]),
+    ("stand-gobierno-bcs", t("Logística · Importación", "Logistics · Import"),
+     t("Importación de 13 contenedores para Baja California Sur", "Import of 13 containers for Baja California Sur"),
+     [t("En 2012: 12 contenedores de balones y un contenedor de mini laptops.", "In 2012: 12 containers of balls and one container of mini laptops."),
+      t("Gestión de procesos complejos, optimización de costos y cumplimiento legal y aduanero.", "Management of complex processes, cost optimization and legal and customs compliance.")]),
+]
+cases_html = ''
+for i, (ph, tag, title, items) in enumerate(CASES):
+    lis = ''.join(f'<li>{x}</li>' for x in items)
+    cases_html += f'''<article class="case{' rev' if i % 2 else ''} reveal">
+  <div class="ph">{img(ph, "")}</div>
+  <div class="tx"><span class="tag">{tag}</span><h3 style="font-size:1.6rem;margin:8px 0 16px">{title}</h3><ul>{lis}</ul></div>
+</article>'''
+PHASES = [
+    (t("Visita introductoria", "Introductory visit"), t("Visita a embajadas de otros países en México y detección de necesidades.", "Visits to foreign embassies in Mexico and needs assessment.")),
+    (t("Contacto virtual", "Virtual contact"), t("Contacto con el embajador mexicano en el otro país.", "Contact with the Mexican ambassador in the other country.")),
+    (t("Presentación", "Presentation"), t("Con base en las necesidades detectadas se presentan los empresarios y sus productos, y se eligen las mejores expos.", "Based on the needs identified, companies and products are presented and the best fairs are selected.")),
+    (t("Evento en embajada", "Embassy event"), t("Evento presencial en la embajada mexicana del otro país, previo a la expo, para lograr compromisos de compra.", "In-person event at the Mexican embassy abroad, before the fair, to secure purchase commitments.")),
+    (t("Expo comercial", "Trade fair"), t("Asistencia a la expo y cierre de compromisos de compra.", "Attendance at the fair and closing of purchase commitments.")),
+    (t("Logística", "Logistics"), t("Planeación estratégica de la logística para el traslado del producto.", "Strategic logistics planning for product transport.")),
+]
+phases_html = '<div class="steps">' + ''.join(f'<div class="step reveal"><span class="n">0{i+1}</span><h3>{a}</h3><p>{b}</p></div>' for i, (a, b) in enumerate(PHASES)) + '</div>'
+logros = hero('foodex-japon-2010', t("Logros y trayectoria", "Track record"),
+              t("Resultados que se pueden verificar.", "Results that can be verified."),
+              t("Contratos de exportación, nuevas categorías regulatorias, plantas certificadas y relaciones diplomáticas construidas en más de quince años.",
+                "Export contracts, new regulatory categories, certified plants and diplomatic relationships built over more than fifteen years."), short=True)
+logros += f'''
+<section><div class="wrap">
+  {head(t("Casos", "Cases"), t("Lo que ya hicimos por productores y empresas.", "What we have already done for producers and companies."))}
+  {cases_html}
+</div></section>
+
+<section class="sec-navy on-dark"><div class="wrap">
+  {head(t("Línea de tiempo para acuerdos comerciales", "Path to trade agreements"), t("De la embajada al embarque.", "From the embassy to the shipment."),
+        t("Un modelo de seis fases que usa la diplomacia comercial para llegar a compromisos de compra reales.", "A six-phase model that uses commercial diplomacy to reach real purchase commitments."))}
+  {phases_html}
+</div></section>
+
+<section class="sec-white"><div class="wrap">
+  {head(t("Encuentros en embajadas", "Embassy meetings"), t("Una red diplomática activa.", "An active diplomatic network."),
+        t("Primeros contactos y enlaces de amistad con distintos países para dar a conocer los productos y servicios que México tiene para aportar.",
+          "First contacts and friendship ties with different countries to showcase the products and services Mexico has to offer."), center=True)}
+  <div class="mosaic">
+    <figure class="tall">{img("embajada-japon", "Embajada de Japón en México")}<figcaption>{t("Embajada de Japón en México", "Embassy of Japan in Mexico")}</figcaption></figure>
+    <figure class="wide">{img("union-day-eau", "Union Day, Embajada de EAU en México")}<figcaption>{t("Union Day · Embajada de EAU en México", "Union Day · UAE Embassy in Mexico")}</figcaption></figure>
+    <figure class="tall">{img("embajada-eau", "Embajada de EAU en México")}<figcaption>{t("Embajada de EAU en México", "UAE Embassy in Mexico")}</figcaption></figure>
+    <figure>{img("embajada-china", "Embajada de China en México")}<figcaption>{t("Embajada de China en México", "Embassy of China in Mexico")}</figcaption></figure>
+    <figure>{img("sre-reunion", "Reunión en Relaciones Exteriores")}<figcaption>{t("Relaciones Exteriores", "Foreign Affairs")}</figcaption></figure>
+  </div>
+</div></section>
+
+<section class="sec-sand"><div class="wrap split">
+  <div class="reveal">
+    <span class="eyebrow">{t("Reconocimiento", "Recognition")}</span>
+    <h2>{t("Mujer del Año de Comondú", "Woman of the Year of Comondú")}</h2>
+    <hr class="rule">
+    <p>{t("Reconocimiento a Roxana Pelayo Bermúdez por su trabajo en la promoción de la oferta exportable de Baja California Sur y la apertura de mercados internacionales para productores de la región.",
+          "Recognition to Roxana Pelayo Bermúdez for her work promoting the exportable supply of Baja California Sur and opening international markets for producers in the region.")}</p>
+    <a class="btn btn-navy" href="/galeria/">{t("Ver galería", "View gallery")}</a>
+  </div>
+  <div class="frame-wrap reveal"><div class="frame wide">{img("premio-mujer-del-ano", "Premio a la Mujer del Año de Comondú")}</div></div>
+</div></section>
+{cta_band()}
+'''
+page('/logros/', 'Logros y trayectoria | RP Trading · Roxana Pelayo', '',
+     'Casos de RP Trading: exportación de langosta viva a Japón, planta certificada de frutas exóticas en BCS, nueces e higos de Sonora, certificación Halal y diplomacia comercial con embajadas.', logros)
+
+# ------------------------------------------------------------------
+# GALERÍA
+# ------------------------------------------------------------------
+GAL = [
+    ("gulfood-pabellon-mexico", "wide", "Pabellón México · Gulfood Dubái", "Mexico Pavilion · Gulfood Dubai"),
+    ("roxana-retrato", "tall", "Roxana Pelayo Bermúdez", "Roxana Pelayo Bermúdez"),
+    ("gulfood-2026-tradenex", "", "Gulfood Dubái 2026", "Gulfood Dubai 2026"),
+    ("gulf-bar-show-2025", "", "Gulf Bar Show 2025 · Dubái", "Gulf Bar Show 2025 · Dubai"),
+    ("gulfood-serbia-stand", "wide", "Relaciones en el mercado del Golfo", "Relationships in the Gulf market"),
+    ("stand-nayarit", "", "Representación de oferta exportable estatal", "Representing state exportable supply"),
+    ("embajada-mexico-eau", "", "Embajada de México en EAU", "Embassy of Mexico in the UAE"),
+    ("roxana-abu-dhabi-retrato", "tall", "Abu Dabi, EAU", "Abu Dhabi, UAE"),
+    ("union-day-eau", "wide", "Union Day · Embajada de EAU en México", "Union Day · UAE Embassy in Mexico"),
+    ("gulfood-2026-reunion", "", "Gulfood Dubái 2026", "Gulfood Dubai 2026"),
+    ("fruit-logistica-2024", "", "Fruit Logistica 2024 · Berlín", "Fruit Logistica 2024 · Berlin"),
+    ("pecans-and-figs", "tall", "Nueces e higos de Sonora", "Sonora pecans and figs"),
+    ("embajador-alemania", "", "Embajada de México en Alemania", "Embassy of Mexico in Germany"),
+    ("gulfood-b2b-golfo", "tall", "Negociación en piso internacional", "Negotiation on the international floor"),
+    ("reunion-b2b-piso", "", "Reunión B2B", "B2B meeting"),
+    ("foodex-japon-2010", "wide", "FOODEX Japón 2010", "FOODEX Japan 2010"),
+    ("european-seafood-2009", "", "European Seafood Exposition 2009 · Bruselas", "European Seafood Exposition 2009 · Brussels"),
+    ("expo-china-mexico-2009", "", "Expo China–México 2009", "China–Mexico Expo 2009"),
+    ("langosta-viva", "", "Langosta viva de Baja California Sur", "Live lobster from Baja California Sur"),
+    ("pitahaya-planta", "tall", "Planta de frutas exóticas, Cd. Insurgentes", "Exotic fruit plant, Cd. Insurgentes"),
+    ("embajada-japon", "", "Embajada de Japón en México", "Embassy of Japan in Mexico"),
+    ("cooperativas-sesion", "wide", "Sesión con productores", "Session with producers"),
+    ("premio-mujer-del-ano", "", "Premio a la Mujer del Año de Comondú", "Woman of the Year of Comondú award"),
+    ("roxana-dubai", "", "Dubái", "Dubai"),
+]
+gal = ''.join(f'<figure class="{c}">{img(n, es)}<figcaption>{t(es, en)}</figcaption></figure>' for n, c, es, en in GAL)
+galeria = hero('dubai-skyline', t("Galería", "Gallery"), t("En el piso de las ferias y en las mesas de negociación.", "On the trade fair floor and at the negotiating table."),
+               t("Ferias internacionales, encuentros diplomáticos y producto mexicano rumbo a nuevos mercados.", "International fairs, diplomatic meetings and Mexican products heading to new markets."), short=True)
+galeria += f'''
+<section><div class="wrap"><div class="mosaic">{gal}</div></div></section>
+<div class="lightbox" role="dialog" aria-label="Foto"><button class="lb-close" aria-label="Cerrar">×</button><button class="lb-prev" aria-label="Anterior">‹</button><div><img src="" alt=""><p></p></div><button class="lb-next" aria-label="Siguiente">›</button></div>
+{cta_band()}
+'''
+page('/galeria/', 'Galería | RP Trading en ferias internacionales', '',
+     'Fotografías de RP Trading y Roxana Pelayo en Gulfood Dubái, Fruit Logistica, FOODEX Japón, Gulf Bar Show y encuentros con embajadas.', galeria)
+
+# ------------------------------------------------------------------
+# CONTACTO
+# ------------------------------------------------------------------
+contacto = hero('roxana-dubai', t("Contacto", "Contact"), t("Reserve una sesión estratégica sin costo.", "Book a complimentary strategy session."),
+                t("Cuéntenos qué produce y a qué mercado quiere llegar. Le respondemos con un primer planteamiento de ferias, canales y presupuesto.",
+                  "Tell us what you produce and which market you want to reach. We will reply with a first proposal of fairs, channels and budget."), short=True)
+contacto += f'''
+<section class="sec-white"><div class="wrap split" style="align-items:start">
+  <div class="reveal">
+    <span class="eyebrow">{t("Escríbanos", "Write to us")}</span>
+    <h2>{t("Hablemos de su próximo mercado.", "Let’s talk about your next market.")}</h2>
+    <hr class="rule">
+    <form class="contact" action="{FORMSPREE}" method="POST">
+      <input type="hidden" name="_subject" value="Nuevo contacto desde tradingrp.com">
+      <input type="text" name="_gotcha" class="hp" tabindex="-1" autocomplete="off">
+      <div class="two">
+        <div><label for="f-nombre">{t("Nombre", "Name")}</label><input id="f-nombre" name="nombre" required autocomplete="name"></div>
+        <div><label for="f-empresa">{t("Empresa", "Company")}</label><input id="f-empresa" name="empresa" autocomplete="organization"></div>
+      </div>
+      <div class="two">
+        <div><label for="f-correo">{t("Correo", "Email")}</label><input id="f-correo" type="email" name="email" required autocomplete="email"></div>
+        <div><label for="f-tel">{t("Teléfono / WhatsApp", "Phone / WhatsApp")}</label><input id="f-tel" name="telefono" autocomplete="tel"></div>
+      </div>
+      <div class="two">
+        <div><label for="f-producto">{t("Producto", "Product")}</label><input id="f-producto" name="producto" data-ph-es="Ej. langosta, ostión, nuez…" data-ph-en="E.g. lobster, oysters, pecans…"></div>
+        <div><label for="f-mercado">{t("Mercado de interés", "Target market")}</label>
+          <select id="f-mercado" name="mercado">
+            <option value="">—</option>
+            <option>Europa / Europe</option><option>Medio Oriente / Middle East</option><option>Asia</option><option>Norteamérica / North America</option><option>Por definir / Not sure yet</option>
+          </select></div>
+      </div>
+      <div><label for="f-msg">{t("Mensaje", "Message")}</label><textarea id="f-msg" name="mensaje" required></textarea></div>
+      <div class="form-msg" role="status"></div>
+      <div><button class="btn btn-navy" type="submit">{t("Enviar mensaje", "Send message")}</button></div>
+    </form>
+  </div>
+  <div class="reveal" style="background:var(--navy);padding:44px 40px">
+    <span class="eyebrow" style="color:var(--gold)">{t("Datos de contacto", "Contact details")}</span>
+    <ul class="info-list">
+      <li><small>{t("Directora", "Director")}</small><span>Roxana Pelayo Bermúdez</span></li>
+      <li><small>{t("Correo", "Email")}</small><a href="mailto:{EMAIL}">{EMAIL}</a></li>
+      <li><small>WhatsApp</small><a href="https://wa.me/{WA}" target="_blank" rel="noopener">{t("Enviar mensaje", "Send a message")}</a></li>
+      <li><small>{t("Sede", "Based in")}</small><span>La Paz, Baja California Sur, México</span></li>
+      <li><small>{t("Cobertura", "Coverage")}</small><span>{t("Europa · Medio Oriente · Asia", "Europe · Middle East · Asia")}</span></li>
+    </ul>
+    <p class="quote" style="font-size:1.3rem;margin-top:34px">“Turning Market Intelligence into Global Opportunities”</p>
+  </div>
+</div></section>
+'''
+page('/contacto/', 'Contacto | RP Trading · La Paz, Baja California Sur', '',
+     'Contacte a RP Trading para una sesión estratégica sin costo: exportación, ferias internacionales e inteligencia de mercados. La Paz, Baja California Sur.', contacto)
+
+# 404
+page('/404/', 'Página no encontrada | RP Trading', '', 'Página no encontrada.',
+     hero('dubai-skyline', '404', t("Esta página no existe.", "This page doesn’t exist."), t("Vuelva al inicio para seguir navegando.", "Go back home to keep browsing."),
+          f'<a class="btn btn-gold" href="/">{t("Ir al inicio", "Go home")}</a>', short=True))
+os.replace(os.path.join(ROOT, '404', 'index.html'), os.path.join(ROOT, '404.html')); os.rmdir(os.path.join(ROOT, '404'))
+
+# SEO
+pages = ['/', '/nosotros/', '/servicios/', '/ferias/', '/logros/', '/galeria/', '/contacto/']
+open(os.path.join(ROOT, 'sitemap.xml'), 'w').write(
+    '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+    ''.join(f'  <url><loc>{DOMAIN}{p}</loc></url>\n' for p in pages) + '</urlset>\n')
+open(os.path.join(ROOT, 'robots.txt'), 'w').write(f'User-agent: *\nAllow: /\nSitemap: {DOMAIN}/sitemap.xml\n')
+open(os.path.join(ROOT, 'vercel.json'), 'w').write(json.dumps({
+    "$schema": "https://openapi.vercel.sh/vercel.json", "framework": None, "trailingSlash": True,
+    "redirects": [{"source": "/:path*", "has": [{"type": "host", "value": "www.tradingrp.com"}], "destination": "https://tradingrp.com/:path*", "permanent": True}],
+    "headers": [{"source": "/assets/(.*)", "headers": [{"key": "Cache-Control", "value": "public, max-age=604800"}]}],
+}, indent=2))
+print('ok')
